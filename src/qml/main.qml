@@ -922,6 +922,13 @@ ApplicationWindow {
                         minimumTouchPoints: 1
                         maximumTouchPoints: 10
 
+                        // Fullscreen hides the toolbar, so three fingers open settings from anywhere.
+                        onTouchUpdated: (allPoints) => {
+                            if (allPoints.length >= 3) {
+                                navigationController.showSettings()
+                            }
+                        }
+
                         onPressed: (touchPoints) => forwardTouchEvent("press", touchPoints)
                         onUpdated: (touchPoints) => forwardTouchEvent("move", touchPoints)
                         onReleased: (touchPoints) => forwardTouchEvent("release", touchPoints)
