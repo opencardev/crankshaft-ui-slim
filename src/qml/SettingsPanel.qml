@@ -96,6 +96,30 @@ Dialog {
                         opacity: 0.7
                     }
 
+                    // Two taps, so that a stray touch does not turn the head unit off.
+                    Button {
+                        id: shutDownButton
+                        property int taps: 0
+                        text: [qsTr("Shut down", "SettingsPanel"),
+                               qsTr("Tap again to shut down", "SettingsPanel"),
+                               qsTr("Shutting down...", "SettingsPanel")][taps]
+                        highlighted: taps > 0
+                        enabled: taps < 2
+                        onClicked: {
+                            taps++
+                            shutDownReset.restart()
+                            if (taps === 2) {
+                                _serviceProvider.shutDownDevice()
+                            }
+                        }
+
+                        Timer {
+                            id: shutDownReset
+                            interval: 5000
+                            onTriggered: shutDownButton.taps = 0
+                        }
+                    }
+
                     Button {
                         visible: settingsPanel.isQuarterTurn
                         text: qsTr("Close", "SettingsPanel")

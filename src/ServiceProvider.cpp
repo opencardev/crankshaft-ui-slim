@@ -19,6 +19,7 @@
 
 #include "ServiceProvider.h"
 
+#include <QProcess>
 #include <QStandardPaths>
 
 #include "CoreClient.h"
@@ -34,6 +35,11 @@ ServiceProvider::~ServiceProvider() { shutdown(); }
 ServiceProvider& ServiceProvider::instance() {
     static ServiceProvider instance;
     return instance;
+}
+
+void ServiceProvider::shutDownDevice() {
+    Logger::instance().infoContext("ServiceProvider", "Shutting down the device");
+    QProcess::startDetached(QStringLiteral("systemctl"), {QStringLiteral("poweroff")});
 }
 
 auto ServiceProvider::initialize() -> bool {
