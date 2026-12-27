@@ -48,9 +48,14 @@ class AudioBridge : public QObject {
     Q_PROPERTY(QVariantList outputs READ outputs NOTIFY stateChanged)
     Q_PROPERTY(QString selectedOutput READ selectedOutput NOTIFY stateChanged)
     Q_PROPERTY(QString activeOutput READ activeOutput NOTIFY stateChanged)
+    // Reason code core gave for the last refused audio command, for example output_not_found.
+    // Empty when the last command was accepted.
+    Q_PROPERTY(QString commandError READ commandError NOTIFY commandErrorChanged)
 
 public:
     explicit AudioBridge(ServiceProvider* serviceProvider, QObject* parent = nullptr);
+    // Takes the client directly, so tests can record what is published.
+    explicit AudioBridge(CoreClient* coreClient, QObject* parent = nullptr);
     ~AudioBridge() override = default;
 
     // Property getters
@@ -68,6 +73,7 @@ public:
     [[nodiscard]] auto selectedOutput() const -> QString;
     // The output id in use. Empty means the system default.
     [[nodiscard]] auto activeOutput() const -> QString;
+    [[nodiscard]] auto commandError() const -> QString;
 
     // Q_INVOKABLE methods for QML
     // NOTE: Qt's MOC (Meta-Object Compiler) cannot handle 'auto' keyword in method
@@ -87,9 +93,11 @@ public:
 
 signals:
     void stateChanged();
+    void commandErrorChanged();
 
 private:
     auto applyState(const QVariantMap& state) -> void;
+    auto applyCommandRejected(const QVariantMap& payload) -> void;
 
     CoreClient* m_coreClient = nullptr;
     bool m_isAudioAvailable = false;
@@ -102,6 +110,7 @@ private:
     QVariantList m_outputs;
     QString m_selectedOutput;
     QString m_activeOutput;
+    QString m_commandError;
 };
 
 #endif  // AUDIOBRIDGE_H

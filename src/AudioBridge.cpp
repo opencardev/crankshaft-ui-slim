@@ -53,15 +53,17 @@ QVariantList usableOutputs(const QVariantList& listed) {
 }  // namespace
 
 AudioBridge::AudioBridge(ServiceProvider* serviceProvider, QObject* parent)
-    : QObject(parent),
-      m_coreClient(serviceProvider ? serviceProvider->androidAutoService() : nullptr),
-      m_audioBackend(QStringLiteral("None")) {
+    : AudioBridge(serviceProvider ? serviceProvider->androidAutoService() : nullptr, parent) {}
+
+AudioBridge::AudioBridge(CoreClient* coreClient, QObject* parent)
+    : QObject(parent), m_coreClient(coreClient), m_audioBackend(QStringLiteral("None")) {
     if (!m_coreClient) {
         Logger::instance().errorContext("AudioBridge", "Core client not available; audio controls disabled");
         return;
     }
 
     connect(m_coreClient, &CoreClient::audioStateReceived, this, &AudioBridge::applyState);
+    connect(m_coreClient, &CoreClient::audioCommandRejected, this, &AudioBridge::applyCommandRejected);
 }
 
 // Property getters
@@ -84,6 +86,8 @@ auto AudioBridge::outputs() const -> QVariantList { return m_outputs; }
 auto AudioBridge::selectedOutput() const -> QString { return m_selectedOutput; }
 
 auto AudioBridge::activeOutput() const -> QString { return m_activeOutput; }
+
+auto AudioBridge::commandError() const -> QString { return m_commandError; }
 
 // Q_INVOKABLE methods
 auto AudioBridge::initialize() -> bool {
@@ -193,6 +197,12 @@ auto AudioBridge::setOutputDevice(const QString& id) -> bool {
 
 // Private methods
 auto AudioBridge::applyState(const QVariantMap& state) -> void {
+    // Core only sends state after it has applied a command, so an earlier refusal no longer applies.
+    if (!m_commandError.isEmpty()) {
+        m_commandError.clear();
+        emit commandErrorChanged();
+    }
+
     const bool available = state.value(QStringLiteral("available"), false).toBool();
     if (!available) {
         // Core has no audio router (for example, mock mode). Keep the last values but mark unavailable.
@@ -226,5 +236,17 @@ auto AudioBridge::applyState(const QVariantMap& state) -> void {
             .arg(m_balance)
             .arg(m_duckingEnabled));
 
+    emit stateChanged();
+}
+
+auto AudioBridge::applyCommandRejected(const QVariantMap& payload) -> void {
+    const QString topic = payload.value(QStringLiteral("topic")).toString();
+    const QString reason = payload.value(QStringLiteral("reason")).toString();
+    m_commandError = reason.isEmpty() ? QStringLiteral("unknown") : reason;
+    Logger::instance().warningContext(
+        "AudioBridge", QString("Audio command %1 refused by core: %2").arg(topic, m_commandError));
+    emit commandErrorChanged();
+
+    // A refused command sends no audio/state, so the controls resync to core's values here.
     emit stateChanged();
 }

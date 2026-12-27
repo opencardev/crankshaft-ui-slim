@@ -41,7 +41,14 @@ ColumnLayout {
     property string valueSuffix: "%"
     
     signal userValueChanged(int newValue)
-    
+
+    // True while the user is dragging, so an update from core does not move the handle mid-drag.
+    readonly property alias pressed: slider.pressed
+
+    // The handle follows the value however it changes. A plain binding would be lost on the
+    // first drag, after which the handle would stop following programmatic updates.
+    onValueChanged: slider.value = settingsSlider.value
+
     Label {
         id: labelText
         visible: text !== ""
@@ -54,12 +61,13 @@ ColumnLayout {
         spacing: 16
         
         Slider {
+            id: slider
             Layout.fillWidth: true
             from: settingsSlider.from
             to: settingsSlider.to
             stepSize: 1
             value: settingsSlider.value
-            
+
             onMoved: {
                 const newValue = Math.round(value)
                 settingsSlider.value = newValue
