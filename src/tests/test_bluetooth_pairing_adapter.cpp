@@ -21,26 +21,7 @@
 
 #include "BluetoothAdapter.h"
 #include "CoreClient.h"
-
-namespace {
-
-// Records what the adapter publishes to core, instead of sending it.
-class RecordingCoreClient : public CoreClient {
- public:
-  using CoreClient::CoreClient;
-
-  struct Published {
-    QString topic;
-    QJsonObject payload;
-  };
-  QList<Published> published;
-
-  auto publish(const QString& topic, const QJsonObject& payload) -> void override {
-    published.append({topic, payload});
-  }
-};
-
-}  // namespace
+#include "RecordingCoreClient.h"
 
 class BluetoothPairingAdapterTest : public QObject {
   Q_OBJECT

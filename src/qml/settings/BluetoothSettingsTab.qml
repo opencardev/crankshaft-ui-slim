@@ -524,7 +524,12 @@ Item {
                 placeholderText: root.pairingPrompt.kind === "passkey"
                                  ? qsTr("Up to six digits", "SettingsPanel")
                                  : qsTr("PIN", "SettingsPanel")
-                onAccepted: acceptPairingButton.clicked()
+                // clicked() runs the handler even when the button is disabled, so check first.
+                onAccepted: {
+                    if (acceptPairingButton.enabled) {
+                        acceptPairingButton.clicked()
+                    }
+                }
             }
 
             RowLayout {

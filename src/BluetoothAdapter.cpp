@@ -115,17 +115,20 @@ void BluetoothAdapter::connectAudioDevice(const QString& address) {
 
 void BluetoothAdapter::disconnectAudioDevice() {
     if (!m_coreClient) return;
-    QJsonObject payload;
-    if (!m_connectedAudioAddress.isEmpty()) {
-        payload["address"] = m_connectedAudioAddress;
+    if (m_connectedAudioAddress.isEmpty()) {
+        setStatusMessage(QStringLiteral("No audio device connected"));
+        return;
     }
+    QJsonObject payload;
+    payload["address"] = m_connectedAudioAddress;
     m_coreClient->publish(QStringLiteral("bluetooth/disconnect"), payload);
     setStatusMessage(QStringLiteral("Disconnecting audio..."));
 }
 
 void BluetoothAdapter::refreshDevices() {
     if (!m_coreClient) return;
-    m_coreClient->publish(QStringLiteral("bluetooth/scan/request"), QJsonObject());
+    // Lists the devices found so far. A scan is started only by startDiscovery().
+    m_coreClient->publish(QStringLiteral("bluetooth/devices/request"), QJsonObject());
 }
 
 auto BluetoothAdapter::setStatusMessage(const QString& message) -> void {
@@ -223,29 +226,52 @@ void BluetoothAdapter::onBluetoothEvent(const QString& topic, const QVariantMap&
                                  : QStringLiteral("Bluetooth disabled"));
 
     } else if (topic == QLatin1String("bluetooth/scan/result")) {
-        const QVariantList devices = payload.value("devices").toList();
-        if (!devices.isEmpty()) {
+        if (!payload.value("success", true).toBool()) {
+            // The scan did not start, so there is no scan to show as running.
+            setLastError(payload.value("error").toString());
+            setStatusMessage(QStringLiteral("Bluetooth scan failed"));
+            if (m_discovering) {
+                m_discovering = false;
+                emit discoveringChanged(false);
+            }
+            return;
+        }
+
+        if (payload.contains("devices")) {
+            // The list is everything core has found, so an empty list clears the old one.
             m_discoveredAudioDevices.clear();
-            for (const QVariant& deviceVar : devices) {
+            for (const QVariant& deviceVar : payload.value("devices").toList()) {
                 upsertDevice(deviceVar.toMap());
             }
-        } else {
-            QVariantMap device = payload;
-            upsertDevice(device);
-            emit deviceDiscovered(device.value("name").toString(),
-                                  device.value("address").toString());
+            rebuildPairedList();
+            emit devicesChanged();
+        } else if (!payload.value("address").toString().isEmpty()) {
+            // A single device found during a scan.
+            upsertDevice(payload);
+            emit deviceDiscovered(payload.value("name").toString(),
+                                  payload.value("address").toString());
         }
-        if (!m_discovering) {
-            m_discovering = true;
-            emit discoveringChanged(true);
+
+        const bool discovering = payload.value("discovering", m_discovering).toBool();
+        if (m_discovering != discovering) {
+            m_discovering = discovering;
+            emit discoveringChanged(discovering);
         }
         setStatusMessage(
             QStringLiteral("Discovered %1 device(s)").arg(m_discoveredAudioDevices.size()));
 
     } else if (topic == QLatin1String("bluetooth/scan/stopped")) {
-        m_discovering = false;
-        emit discoveringChanged(false);
-        setStatusMessage(QStringLiteral("Bluetooth scan complete"));
+        const bool discovering = payload.value("discovering", false).toBool();
+        if (m_discovering != discovering) {
+            m_discovering = discovering;
+            emit discoveringChanged(discovering);
+        }
+        if (!payload.value("success", true).toBool()) {
+            setLastError(payload.value("error").toString());
+            setStatusMessage(QStringLiteral("Could not stop the Bluetooth scan"));
+        } else {
+            setStatusMessage(QStringLiteral("Bluetooth scan complete"));
+        }
 
     } else if (topic == QLatin1String("bluetooth/pair/result")) {
         const QString address = payload.value("address", payload.value("id")).toString();
@@ -319,14 +345,21 @@ void BluetoothAdapter::onBluetoothEvent(const QString& topic, const QVariantMap&
         }
 
     } else if (topic == QLatin1String("bluetooth/disconnect/result")) {
-        const QString oldName = m_connectedAudioName;
-        const QString oldAddress = m_connectedAudioAddress;
-        m_connectedAudioAddress.clear();
-        m_connectedAudioName.clear();
-        emit connectedAudioChanged();
-        setLastError(QString());
-        setStatusMessage(QStringLiteral("Audio disconnected"));
-        emit audioDisconnected(oldName, oldAddress);
+        const QString address = payload.value("address", payload.value("id")).toString();
+        if (!payload.value("success").toBool()) {
+            // BlueZ did not disconnect, so the device is still connected and stays shown as such.
+            setLastError(payload.value("error").toString());
+            setStatusMessage(QStringLiteral("Audio disconnect failed"));
+        } else if (!m_connectedAudioAddress.isEmpty() && address == m_connectedAudioAddress) {
+            const QString oldName = m_connectedAudioName;
+            m_connectedAudioAddress.clear();
+            m_connectedAudioName.clear();
+            emit connectedAudioChanged();
+            setLastError(QString());
+            setStatusMessage(QStringLiteral("Audio disconnected"));
+            emit audioDisconnected(oldName, address);
+        }
+        // A disconnect of another device does not change the audio device shown here.
 
     } else if (topic == QLatin1String("bluetooth/unpair/result")) {
         const QString address = payload.value("address", payload.value("id")).toString();
