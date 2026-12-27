@@ -67,6 +67,8 @@ public:
 signals:
     void connectionStateChanged(int state);
     void bluetoothEventReceived(const QString& topic, const QVariantMap& payload);
+    /// OBD status, readings and trouble-code results from core (obd/* topics)
+    void obdEventReceived(const QString& topic, const QVariantMap& payload);
     void deviceDiscovered(const QVariantMap& device);
     void deviceRemoved(const QString& deviceId);
     void connectedDeviceChanged(const QString& deviceName);

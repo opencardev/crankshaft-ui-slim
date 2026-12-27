@@ -119,6 +119,12 @@ add_slim_ui_test(
 )
 
 add_slim_ui_test(
+    test_obd_adapter
+    SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/test_obd_adapter.cpp
+    EXTRA_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/../ObdAdapter.cpp
+)
+
+add_slim_ui_test(
     test_architecture_decoupling
     SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/test_architecture_decoupling.cpp
 )

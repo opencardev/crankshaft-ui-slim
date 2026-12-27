@@ -143,6 +143,13 @@ Dialog {
                             highlighted: settingsPanel.currentIndex === 3
                             onClicked: settingsPanel.currentIndex = 3
                         }
+                        Button {
+                            Layout.fillWidth: true
+                            text: qsTr("OBD", "SettingsPanel")
+                            font.pointSize: settingsPanel.tabFontSize
+                            highlighted: settingsPanel.currentIndex === 4
+                            onClicked: settingsPanel.currentIndex = 4
+                        }
                         Item {
                             Layout.fillHeight: true
                         }
@@ -180,6 +187,10 @@ Dialog {
 
                             SettingsTabs.BluetoothSettingsTab {
                                 bluetoothService: _bluetoothService
+                            }
+
+                            SettingsTabs.ObdSettingsTab {
+                                obdService: _obdService
                             }
                         }
                     }

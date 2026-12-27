@@ -49,6 +49,7 @@
 #include "ConnectionStateMachine.h"
 #include "DeviceManager.h"
 #include "ErrorHandler.h"
+#include "ObdAdapter.h"
 #include "Logger.h"
 #include "PreferencesFacade.h"
 #include "ServiceProvider.h"
@@ -199,6 +200,7 @@ int runSlimUiApplication(int argc, char* argv[], const QString& version) {
         DeviceManager deviceManager(&services, &androidAutoFacade);
         AudioBridge audioBridge(&services);
         BluetoothAdapter bluetoothAdapter(services.androidAutoService());
+        ObdAdapter obdAdapter(services.androidAutoService());
         TouchEventForwarder touchForwarder(&androidAutoFacade, &services);
         ConnectionStateMachine connectionStateMachine(&androidAutoFacade);
 
@@ -228,6 +230,7 @@ int runSlimUiApplication(int argc, char* argv[], const QString& version) {
         engine.rootContext()->setContextProperty("_deviceManager", &deviceManager);
         engine.rootContext()->setContextProperty("_audioBridge", &audioBridge);
         engine.rootContext()->setContextProperty("_bluetoothService", &bluetoothAdapter);
+        engine.rootContext()->setContextProperty("_obdService", &obdAdapter);
         engine.rootContext()->setContextProperty("_touchForwarder", &touchForwarder);
         engine.rootContext()->setContextProperty("_connectionStateMachine", &connectionStateMachine);
         engine.rootContext()->setContextProperty("_preferencesFacade", &preferencesFacade);

@@ -47,7 +47,8 @@ The UI derives one display state from `obd/state`.
 | --- | --- | --- |
 | Not enabled | `state: disabled` (gap 2) | "OBD is off. Enable it in the core configuration." |
 | Not running | `state: stopped` | "OBD is not running." |
-| Connecting | `state: connecting`, or no state yet | "Connecting to the adapter…" |
+| Waiting | no state received yet | "Waiting for OBD status..." (until gap 2 is fixed, this also shows when OBD is off) |
+| Connecting | `state: connecting` | "Connecting to the adapter..." |
 | Connected | `state: connected` | "Connected" |
 | Reconnecting | `state: reconnecting` | "Reconnecting…" (with "attempt N of M" after gap 4) |
 | Stale | `state: stale` | Readings greyed out with "Values may be out of date" |
