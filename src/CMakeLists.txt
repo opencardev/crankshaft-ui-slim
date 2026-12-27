@@ -134,6 +134,8 @@ qt_add_executable(crankshaft-ui-slim
     TouchEventForwarder.cpp
     BluetoothAdapter.h
     BluetoothAdapter.cpp
+    ObdAdapter.h
+    ObdAdapter.cpp
     ConnectionStateMachine.h
     ConnectionStateMachine.cpp
     ErrorHandler.h
@@ -226,6 +228,7 @@ qt_add_resources(crankshaft-ui-slim "qml"
         qml/settings/AudioSettingsTab.qml
         qml/settings/ConnectionSettingsTab.qml
         qml/settings/BluetoothSettingsTab.qml
+        qml/settings/ObdSettingsTab.qml
         qml/assets/icon-settings-material.svg
         qml/assets/icon-settings-material-dark.svg
 )

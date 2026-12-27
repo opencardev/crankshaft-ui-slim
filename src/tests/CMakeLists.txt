@@ -119,6 +119,12 @@ add_slim_ui_test(
 )
 
 add_slim_ui_test(
+    test_obd_adapter
+    SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/test_obd_adapter.cpp
+    EXTRA_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/../ObdAdapter.cpp
+)
+
+add_slim_ui_test(
     test_bluetooth_adapter_results
     SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/test_bluetooth_adapter_results.cpp
     EXTRA_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/../BluetoothAdapter.cpp

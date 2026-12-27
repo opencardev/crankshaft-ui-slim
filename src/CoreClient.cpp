@@ -285,8 +285,13 @@ auto CoreClient::subscribeToTopics() -> void {
         m_webSocket->sendTextMessage(QJsonDocument(audioSubscription).toJson(QJsonDocument::Compact));
     }
 
+    QJsonObject obdSubscription;
+    obdSubscription["type"] = "subscribe";
+    obdSubscription["topic"] = "obd/#";
+    m_webSocket->sendTextMessage(QJsonDocument(obdSubscription).toJson(QJsonDocument::Compact));
+
     Logger::instance().infoContext("CoreClient",
-                                   "Subscribed to android-auto/status/*, android-auto/media/*, android-auto/webrtc/*, bluetooth/#");
+                                   "Subscribed to android-auto/status/*, android-auto/media/*, android-auto/webrtc/*, bluetooth/#, obd/#");
 }
 
 auto CoreClient::sendClientHello() -> void {
@@ -964,6 +969,8 @@ auto CoreClient::parseAndHandleEvent(const QJsonDocument& doc) -> void {
             emit webRtcSignalingReceived(topic, payload.toVariantMap());
         } else if (topic.startsWith(QStringLiteral("bluetooth/"))) {
             emit bluetoothEventReceived(topic, payload.toVariantMap());
+        } else if (topic.startsWith(QStringLiteral("obd/"))) {
+            emit obdEventReceived(topic, payload.toVariantMap());
         } else if (topic == QStringLiteral("audio/state")) {
             emit audioStateReceived(payload.toVariantMap());
         } else if (topic == QStringLiteral("audio/command_rejected")) {
