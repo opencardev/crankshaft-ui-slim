@@ -79,7 +79,7 @@ Readings show "--" when there is no value. Speed shows whole numbers and voltage
 
 Trouble-code reads:
 - A read button is disabled while a read of that kind is pending.
-- The UI gives up on a pending read after 15 s with "No reply from the adapter". This timeout is a proposal, because core does not send one.
+- The UI gives up on a pending read after 15 s with "No reply from the adapter". The UI sets the timeout, because core does not send one.
 - An empty `codes` list with no reason shows "No stored codes" or "No pending codes".
 - A `reason` on the result shows the reason text from the table above.
 
@@ -126,11 +126,11 @@ Error (adapter not reachable):
 |  [ Read stored ]   [ Read pending ]     (disabled)           |
 ```
 
-Quarter turn (settings panel 460 by 760): the same content as stacked cards. The tab label becomes "OBD" in the same position. Five tabs in 460 px may be tight at font size 10. Check it at rotations 90 and 270, and if it does not fit, switch the tab bar to scroll.
+Quarter turn (settings panel 460 by 760): the same content as stacked cards. Five tabs in 460 px may be tight at font size 10. Check it at rotations 90 and 270. A left rail would avoid the problem (see section 8, decision 5).
 
 ## 6. Driving State and Safety
 
-- Reads are read-only, so the UI allows them while the vehicle is moving. Core refuses writes while driving (`driving_state_blocked`), and this spec adds no write path. Decision needed: confirm that reads are allowed while driving (proposed), or block them the same way as writes.
+- Reads are read-only, so the UI allows them while the vehicle is moving. Core refuses writes while driving (`driving_state_blocked`), and this spec adds no write path.
 - Clearing codes is not in the UI in phase 1. Its button needs a write capability in core, the driving-state check, and a separate spec.
 - The OBD tab sits inside settings, so the projection stops rendering while it is open, as it does for every settings tab. Live values update while the tab is open.
 - The UI does not show a DTC description it has not got from core, so no text is guessed.
@@ -152,13 +152,13 @@ UI (`crankshaft-ui-slim`):
 
 Phase 2 (not specified here): a driving strip with speed and voltage while settings are closed. It needs a design for the projection view first.
 
-## 8. Open Decisions
+## 8. Decisions
 
-1. **Placement.** A settings tab in phase 1 (proposed), so the projection is not touched. A driving strip is phase 2.
-2. **Reads while driving.** Allowed (proposed), or blocked.
-3. **Pending-read timeout.** 15 s (proposed).
-4. **Code descriptions.** Codes only in phase 1 (proposed). A descriptions table would need a source and a licence check.
-5. **Tab label.** "OBD" (proposed), so it fits at quarter turn.
+1. **Placement.** A settings-panel entry in phase 1, so the projection is not touched. A driving strip is phase 2. Carried over from the draft; not separately confirmed.
+2. **Reads while driving.** Decided: allowed.
+3. **Pending-read timeout.** Decided: 15 s.
+4. **Code descriptions.** Decided: codes only in phase 1. A descriptions table would need a source and a licence check.
+5. **Tab label and navigation.** Decided: the label is "OBD". Open: navigation. A left rail, like the desktop UI in OpenCarDev-Diag (`desktop/ui/style.css`, `.rail`, and `desktop/ui/index.html`, `nav.rail`), would replace the settings tab bar. That also fixes the quarter-turn fit. It changes the four existing settings tabs too, so it is a separate change, and it needs confirmation before the OBD tab is built.
 
 ## 9. Testing
 
