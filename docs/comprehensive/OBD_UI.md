@@ -1,6 +1,6 @@
 # OBD in the Slim UI
 
-Status: draft spec, for review before any QML is written. Per `agent.md`, the UI needs a mockup before it is built. The mockups are in section 5.
+Status: implemented on `feature/obd-ui-spec` (settings rail and OBD screen). Per `agent.md`, the mockups in section 5 came before the build. Core gaps 1 to 4 in section 3 are still open, and the manual checks in section 9 are not done.
 
 ## 1. Purpose and Scope
 
@@ -50,9 +50,9 @@ The UI derives one display state from `obd/state`.
 | Waiting | no state received yet | "Waiting for OBD status..." (until gap 2 is fixed, this also shows when OBD is off) |
 | Connecting | `state: connecting` | "Connecting to the adapter..." |
 | Connected | `state: connected` | "Connected" |
-| Reconnecting | `state: reconnecting` | "Reconnecting…" (with "attempt N of M" after gap 4) |
+| Reconnecting | `state: reconnecting` | "Reconnecting..." (with "attempt N of M" after gap 4) |
 | Stale | `state: stale` | Readings greyed out with "Values may be out of date" |
-| Error | `state: error` | "Adapter not reachable", with the reason text |
+| Error | `state: error` | The reason text from the table below |
 
 Reason codes core publishes today, mapped to text in C++:
 
@@ -68,7 +68,7 @@ Reason codes core publishes today, mapped to text in C++:
 | `invalid_kind` | DTC result | "Internal error: unknown code type." |
 | anything else | Any | "OBD error: <code>" |
 
-These BLE texts show only after gap 3 is fixed. Until then the UI shows the `transport_open_failed` text for them:
+The UI maps these BLE reasons to text now, but they only show after gap 3 is fixed. Core sends `transport_open_failed` for these failures today, so that text is what shows until then:
 
 | Reason code | Text |
 | --- | --- |
@@ -143,12 +143,12 @@ Core (blocks the UI for status):
 3. Carry the transport reason into `obd/state`, so the BLE pairing text can show.
 4. Optional: add `attempt` and `maxAttempts` to `reconnecting`.
 
-UI (`crankshaft-ui-slim`):
-1. `ObdAdapter` C++ class, modelled on `BluetoothAdapter`: subscribe, derive the display state, map reason codes, and expose properties.
-2. A route for `obd/` topics in `CoreClient`, next to the `bluetooth/` branch (`CoreClient.cpp:965`).
-3. Register `ObdAdapter` with `ServiceProvider`, as `BluetoothAdapter` is.
-4. `settings/ObdSettingsTab.qml`, using `SettingsCard`, and a fifth button on the rail in `SettingsPanel.qml`.
-5. Tests: the reason-code mapping and the display-state derivation as C++ unit tests, plus a manual check at rotations 0, 90, 180 and 270.
+UI (`crankshaft-ui-slim`). All five are done except the manual rotation check in item 5:
+1. Done: `ObdAdapter` (`src/ObdAdapter.{h,cpp}`), modelled on `BluetoothAdapter`. It subscribes through `CoreClient`, maps the status and reason codes to text, and exposes properties.
+2. Done: `obd/` routing in `CoreClient` (`obdEventReceived`, next to the `bluetooth/` branch), and an `obd/#` subscription.
+3. Done: `ObdAdapter` is exposed to QML as `_obdService` in `SlimUiApplicationRunner.cpp`, as `BluetoothAdapter` is exposed as `_bluetoothService`.
+4. Done: `settings/ObdSettingsTab.qml`, built from `SettingsCard`, and a fifth button on the rail in `SettingsPanel.qml`.
+5. Partly done: `test_obd_adapter` (14 cases) covers the reason-code mapping, the status text, the readings and the trouble-code flow. The manual check at rotations 0, 90, 180 and 270 is not done.
 
 Phase 2 (not specified here): a driving strip with speed and voltage while settings are closed. It needs a design for the projection view first.
 
@@ -162,6 +162,6 @@ Phase 2 (not specified here): a driving strip with speed and voltage while setti
 
 ## 9. Testing
 
-- C++ unit tests for the reason-code mapping and the display-state derivation.
-- Manual check of the tab at rotations 0, 90, 180 and 270, and at the 760 by 460 and 460 by 760 sizes.
+- C++ unit tests for the reason-code mapping and the display-state derivation: `test_obd_adapter`, 14 cases, passing in the WSL UI build. Also run: the 9 ctest suites, all passing, and qmllint on the new QML with 0 errors.
+- Manual check of the tab at rotations 0, 90, 180 and 270, and at the 760 by 460 and 460 by 760 sizes. Not done.
 - Against a real adapter: the tab matches the core log for connect, reconnect and error. This is only possible after the hardware checks in the core OBD doc.
