@@ -21,6 +21,9 @@ Dialog {
     readonly property int headerTitleSize: isQuarterTurn ? 16 : 18
     readonly property int tabFontSize: isQuarterTurn ? 10 : 11
     readonly property int panelInnerMargin: isQuarterTurn ? 10 : 14
+    readonly property int railWidth: 140
+    // Index of the screen shown beside the rail.
+    property int currentIndex: 0
     title: ""
     modal: true
     parent: Overlay.overlay
@@ -100,66 +103,84 @@ Dialog {
                     }
                 }
 
-                TabBar {
-                    id: tabBar
-                    Layout.fillWidth: true
-                    spacing: settingsPanel.isQuarterTurn ? 1 : 2
-                    Layout.preferredHeight: settingsPanel.isQuarterTurn ? 38 : implicitHeight
-
-                    TabButton {
-                        text: qsTr("Display", "SettingsPanel")
-                        font.pointSize: settingsPanel.tabFontSize
-                        horizontalPadding: settingsPanel.isQuarterTurn ? 8 : 12
-                    }
-                    TabButton {
-                        text: qsTr("Audio", "SettingsPanel")
-                        font.pointSize: settingsPanel.tabFontSize
-                        horizontalPadding: settingsPanel.isQuarterTurn ? 8 : 12
-                    }
-                    TabButton {
-                        text: qsTr("Connection", "SettingsPanel")
-                        font.pointSize: settingsPanel.tabFontSize
-                        horizontalPadding: settingsPanel.isQuarterTurn ? 8 : 12
-                    }
-                    TabButton {
-                        text: qsTr("Bluetooth", "SettingsPanel")
-                        font.pointSize: settingsPanel.tabFontSize
-                        horizontalPadding: settingsPanel.isQuarterTurn ? 8 : 12
-                    }
-                }
-
-                Rectangle {
+                RowLayout {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    radius: settingsPanel.isQuarterTurn ? 10 : 12
-                    color: settingsPanel.Material.theme === Material.Dark
-                           ? Qt.rgba(1, 1, 1, 0.02)
-                           : Qt.rgba(0, 0, 0, 0.025)
-                    border.width: 1
-                    border.color: settingsPanel.Material.theme === Material.Dark
-                                  ? Qt.rgba(1, 1, 1, 0.08)
-                                  : Qt.rgba(0, 0, 0, 0.14)
+                    spacing: settingsPanel.sectionSpacing
 
-                    StackLayout {
-                        anchors.fill: parent
-                        anchors.margins: settingsPanel.panelInnerMargin
-                        currentIndex: tabBar.currentIndex
+                    // Left rail of screens, as in the OpenCarDev-Diag desktop UI. The active
+                    // screen is highlighted and shown beside the rail.
+                    ColumnLayout {
+                        Layout.preferredWidth: settingsPanel.railWidth
+                        Layout.fillHeight: true
+                        spacing: settingsPanel.isQuarterTurn ? 4 : 6
 
-                        SettingsTabs.DisplaySettingsTab {
-                            preferencesFacade: _preferencesFacade
+                        Button {
+                            Layout.fillWidth: true
+                            text: qsTr("Display", "SettingsPanel")
+                            font.pointSize: settingsPanel.tabFontSize
+                            highlighted: settingsPanel.currentIndex === 0
+                            onClicked: settingsPanel.currentIndex = 0
                         }
-
-                        SettingsTabs.AudioSettingsTab {
-                            audioBridge: _audioBridge
+                        Button {
+                            Layout.fillWidth: true
+                            text: qsTr("Audio", "SettingsPanel")
+                            font.pointSize: settingsPanel.tabFontSize
+                            highlighted: settingsPanel.currentIndex === 1
+                            onClicked: settingsPanel.currentIndex = 1
                         }
-
-                        SettingsTabs.ConnectionSettingsTab {
-                            preferencesFacade: _preferencesFacade
-                            onRequestFactoryReset: resetConfirmationDialog.open()
+                        Button {
+                            Layout.fillWidth: true
+                            text: qsTr("Connection", "SettingsPanel")
+                            font.pointSize: settingsPanel.tabFontSize
+                            highlighted: settingsPanel.currentIndex === 2
+                            onClicked: settingsPanel.currentIndex = 2
                         }
+                        Button {
+                            Layout.fillWidth: true
+                            text: qsTr("Bluetooth", "SettingsPanel")
+                            font.pointSize: settingsPanel.tabFontSize
+                            highlighted: settingsPanel.currentIndex === 3
+                            onClicked: settingsPanel.currentIndex = 3
+                        }
+                        Item {
+                            Layout.fillHeight: true
+                        }
+                    }
 
-                        SettingsTabs.BluetoothSettingsTab {
-                            bluetoothService: _bluetoothService
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        radius: settingsPanel.isQuarterTurn ? 10 : 12
+                        color: settingsPanel.Material.theme === Material.Dark
+                               ? Qt.rgba(1, 1, 1, 0.02)
+                               : Qt.rgba(0, 0, 0, 0.025)
+                        border.width: 1
+                        border.color: settingsPanel.Material.theme === Material.Dark
+                                      ? Qt.rgba(1, 1, 1, 0.08)
+                                      : Qt.rgba(0, 0, 0, 0.14)
+
+                        StackLayout {
+                            anchors.fill: parent
+                            anchors.margins: settingsPanel.panelInnerMargin
+                            currentIndex: settingsPanel.currentIndex
+
+                            SettingsTabs.DisplaySettingsTab {
+                                preferencesFacade: _preferencesFacade
+                            }
+
+                            SettingsTabs.AudioSettingsTab {
+                                audioBridge: _audioBridge
+                            }
+
+                            SettingsTabs.ConnectionSettingsTab {
+                                preferencesFacade: _preferencesFacade
+                                onRequestFactoryReset: resetConfirmationDialog.open()
+                            }
+
+                            SettingsTabs.BluetoothSettingsTab {
+                                bluetoothService: _bluetoothService
+                            }
                         }
                     }
                 }

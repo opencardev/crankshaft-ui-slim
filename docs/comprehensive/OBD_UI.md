@@ -5,7 +5,7 @@ Status: draft spec, for review before any QML is written. Per `agent.md`, the UI
 ## 1. Purpose and Scope
 
 - Show OBD adapter status and live readings, and let the user read stored and pending trouble codes.
-- Phase 1 is a new OBD tab in the settings panel. It shows adapter status, speed and battery voltage, and trouble-code reads.
+- Phase 1 is a new OBD screen on the settings rail. It shows adapter status, speed and battery voltage, and trouble-code reads.
 
 Out of scope for phase 1:
 
@@ -92,19 +92,18 @@ Landscape (settings panel 760 by 460, the existing layout for rotations 0 and 18
 ```
 +--------------------------------------------------------------+
 | Settings                                       Slim UI       |
-| [Display] [Audio] [Connection] [Bluetooth] [OBD]             |
 +--------------------------------------------------------------+
-|  Adapter                                                     |
-|  OpenDIAG  ·  BLE            ● Connected                     |
-|                                                              |
-|  Readings                                                    |
-|  Speed            52 km/h                                    |
-|  Battery          14.1 V                                     |
-|                                                              |
-|  Trouble codes                                               |
-|  [ Read stored ]   [ Read pending ]                          |
-|  Stored: P0133, P0420                                        |
-|  Read-only. Clearing codes is not available.                 |
+|  Display     | Adapter                                       |
+|  Audio       | OpenDIAG, BLE: connected                      |
+|  Connection  |                                               |
+|  Bluetooth   | Readings                                      |
+|  [OBD]       | Speed        52 km/h                          |
+|              | Battery      14.1 V                           |
+|              |                                               |
+|              | Trouble codes                                 |
+|              | [ Read stored ]   [ Read pending ]            |
+|              | Stored: P0133, P0420                          |
+|              | Read-only. Clearing codes is not available.   |
 +--------------------------------------------------------------+
 ```
 
@@ -126,7 +125,7 @@ Error (adapter not reachable):
 |  [ Read stored ]   [ Read pending ]     (disabled)           |
 ```
 
-Quarter turn (settings panel 460 by 760): the same content as stacked cards. Five tabs in 460 px may be tight at font size 10. Check it at rotations 90 and 270. A left rail would avoid the problem (see section 8, decision 5).
+Quarter turn: the panel lays its content out at 760 by 460 and rotates it, so the rail and the OBD screen keep the landscape layout. Check the rail's text at rotations 90 and 270.
 
 ## 6. Driving State and Safety
 
@@ -147,7 +146,7 @@ UI (`crankshaft-ui-slim`):
 1. `ObdAdapter` C++ class, modelled on `BluetoothAdapter`: subscribe, derive the display state, map reason codes, and expose properties.
 2. A route for `obd/` topics in `CoreClient`, next to the `bluetooth/` branch (`CoreClient.cpp:965`).
 3. Register `ObdAdapter` with `ServiceProvider`, as `BluetoothAdapter` is.
-4. `settings/ObdSettingsTab.qml`, using `SettingsCard`, and a fifth `TabButton` in `SettingsPanel.qml`.
+4. `settings/ObdSettingsTab.qml`, using `SettingsCard`, and a fifth button on the rail in `SettingsPanel.qml`.
 5. Tests: the reason-code mapping and the display-state derivation as C++ unit tests, plus a manual check at rotations 0, 90, 180 and 270.
 
 Phase 2 (not specified here): a driving strip with speed and voltage while settings are closed. It needs a design for the projection view first.
@@ -158,7 +157,7 @@ Phase 2 (not specified here): a driving strip with speed and voltage while setti
 2. **Reads while driving.** Decided: allowed.
 3. **Pending-read timeout.** Decided: 15 s.
 4. **Code descriptions.** Decided: codes only in phase 1. A descriptions table would need a source and a licence check.
-5. **Tab label and navigation.** Decided: the label is "OBD". Open: navigation. A left rail, like the desktop UI in OpenCarDev-Diag (`desktop/ui/style.css`, `.rail`, and `desktop/ui/index.html`, `nav.rail`), would replace the settings tab bar. That also fixes the quarter-turn fit. It changes the four existing settings tabs too, so it is a separate change, and it needs confirmation before the OBD tab is built.
+5. **Label and navigation.** Decided: the label is "OBD". Decided: the settings panel uses a left rail of screens, like the desktop UI in OpenCarDev-Diag (`desktop/ui/style.css`, `.rail`, and `desktop/ui/index.html`, `nav.rail`), in place of the tab bar. The rail is a separate change that comes before the OBD screen, and it covers the four existing screens too.
 
 ## 9. Testing
 
