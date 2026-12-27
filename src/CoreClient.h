@@ -75,6 +75,8 @@ signals:
     void audioStateChanged(bool active);
     /// Core-owned audio state (volume, mute, balance, ducking, backend) from the audio/state event
     void audioStateReceived(const QVariantMap& state);
+    /// A runtime audio command core refused, with its topic and reason
+    void audioCommandRejected(const QVariantMap& payload);
     void videoStateChanged(bool active);
     void projectionReadyChanged(bool ready);
     void videoFrameReceived(const QString& frameUrl, int width, int height);

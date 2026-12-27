@@ -276,11 +276,14 @@ auto CoreClient::subscribeToTopics() -> void {
     btSubscription["topic"] = "bluetooth/#";
     m_webSocket->sendTextMessage(QJsonDocument(btSubscription).toJson(QJsonDocument::Compact));
 
-    // Core sends the current audio state on subscribe and after every audio/* change
-    QJsonObject audioSubscription;
-    audioSubscription["type"] = "subscribe";
-    audioSubscription["topic"] = "audio/state";
-    m_webSocket->sendTextMessage(QJsonDocument(audioSubscription).toJson(QJsonDocument::Compact));
+    // Core sends the current audio state on subscribe and after every audio/* change.
+    // It also reports refused commands, so the settings can say why a change did not apply.
+    for (const char* audioTopic : {"audio/state", "audio/command_rejected"}) {
+        QJsonObject audioSubscription;
+        audioSubscription["type"] = "subscribe";
+        audioSubscription["topic"] = audioTopic;
+        m_webSocket->sendTextMessage(QJsonDocument(audioSubscription).toJson(QJsonDocument::Compact));
+    }
 
     QJsonObject obdSubscription;
     obdSubscription["type"] = "subscribe";
@@ -970,6 +973,8 @@ auto CoreClient::parseAndHandleEvent(const QJsonDocument& doc) -> void {
             emit obdEventReceived(topic, payload.toVariantMap());
         } else if (topic == QStringLiteral("audio/state")) {
             emit audioStateReceived(payload.toVariantMap());
+        } else if (topic == QStringLiteral("audio/command_rejected")) {
+            emit audioCommandRejected(payload.toVariantMap());
         }
 
     } else if (msgType == "error") {

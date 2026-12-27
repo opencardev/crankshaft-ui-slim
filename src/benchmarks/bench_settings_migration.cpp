@@ -17,7 +17,6 @@ public:
 
         // Set up complete valid settings
         (void)service->set(QStringLiteral("slim_ui.display.brightness"), 50);
-        (void)service->set(QStringLiteral("slim_ui.audio.volume"), 75);
         (void)service->set(QStringLiteral("slim_ui.connection.preference"), QStringLiteral("USB"));
         (void)service->set(QStringLiteral("slim_ui.theme.mode"), QStringLiteral("DARK"));
         (void)service->set(QStringLiteral("slim_ui.device.lastConnected"), QStringLiteral("usb-001"));
