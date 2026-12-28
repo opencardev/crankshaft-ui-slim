@@ -111,6 +111,8 @@ Dialog {
                     // Left rail of screens, as in the OpenCarDev-Diag desktop UI. The active
                     // screen is highlighted and shown beside the rail.
                     ColumnLayout {
+                        // A layout grows by default, which would leave no width for the screen beside it.
+                        Layout.fillWidth: false
                         Layout.preferredWidth: settingsPanel.railWidth
                         Layout.fillHeight: true
                         spacing: settingsPanel.isQuarterTurn ? 4 : 6
