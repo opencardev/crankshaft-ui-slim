@@ -54,6 +54,13 @@ public:
     void shutdown();
 
     /**
+     * @brief Turn off the whole device, not only this app
+     *
+     * Needs a system rule that lets this user power off. Without one, nothing happens.
+     */
+    Q_INVOKABLE void shutDownDevice();
+
+    /**
      * @brief Check if services are initialized
      */
     [[nodiscard]] auto isInitialized() const -> bool { return m_initialized; }
